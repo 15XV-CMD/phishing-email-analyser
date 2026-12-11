@@ -1,0 +1,25 @@
+From: "PayPal Security paypal.com" <security@paypa1-support.xyz>
+Reply-To: help@random-mailbox.ru
+Return-Path: <bounce@paypa1-support.xyz>
+To: you@example.com
+Subject: Urgent: Your account has been suspended
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=paypa1-support.xyz; dkim=none; dmarc=fail
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="BOUNDARY"
+
+--BOUNDARY
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>We detected unusual activity. Your account has been suspended.</p>
+<p>Please verify your account immediately within 24 hours:</p>
+<a href="http://192.168.45.10/login">https://www.paypal.com/signin</a>
+<p>Or use <a href="https://bit.ly/3xyz">this link</a>.</p>
+</body></html>
+
+--BOUNDARY
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+
+AAAA
+--BOUNDARY--

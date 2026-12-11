@@ -1,0 +1,14 @@
+# Never upload real emails - they contain personal data.
+# Only the hand-made test emails in samples/ are tracked.
+*.eml
+*.msg
+!samples/*.eml
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# macOS
+.DS_Store

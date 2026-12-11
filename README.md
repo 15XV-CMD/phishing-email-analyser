@@ -2,6 +2,9 @@
 
 A command-line tool that inspects an email (`.eml` or Outlook `.msg`) and scores how likely it is to be phishing, explaining every indicator it finds.
 
+##Motivation
+I built this to gain hands-on experience with cybersecurity. Phishing is one of the most common ways for an attack to start, so I wanted to understand how attackers trick people and how to spot it. The tool looks at the things a phishing email tries to hide, like fake sender addresses, links that go somewhere different to what they show, and lookalike domains such as "rnicrosoft.com".
+
 ```
 ============================================================
 From:    "Microsoft 365" <no-reply@rnicrosoft-account.com>
@@ -101,5 +104,4 @@ Short brand names (≤4 letters) require an exact look-alike match to avoid fals
 - [ ] Batch mode with CSV/HTML reports
 
 ## Disclaimer
-
-For education and defensive use. Only analyse emails you have received or have permission to examine.
+Built for learning and defensive use. Only to be run  on emails you've received yourself.

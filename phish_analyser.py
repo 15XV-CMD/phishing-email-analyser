@@ -1,9 +1,10 @@
 """
 Phishing Email Analyser - starter version
-Usage: python phish_analyser.py path/to/email.eml
+Usage: python phish_analyser.py path/to/email.eml   (or .msg)
 
-Parses a .eml file and flags common phishing indicators, then gives a risk score.
-Standard library only, so no installs needed to get started.
+Parses an email and flags common phishing indicators, then gives a risk score.
+.eml files need only the standard library.
+Outlook .msg files need:  python3 -m pip install extract-msg
 """
 
 import sys
@@ -28,8 +29,58 @@ URL_SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "is.gd", "
 
 
 def load_email(path):
+    if path.lower().endswith(".msg"):
+        return load_msg(path)
     with open(path, "rb") as f:
         return BytesParser(policy=policy.default).parse(f)
+
+
+def load_msg(path):
+    """Convert an Outlook .msg file into a standard email message object."""
+    try:
+        import extract_msg
+    except ImportError:
+        print("Reading .msg files needs the extract-msg library.")
+        print("Install it with:  python3 -m pip install extract-msg")
+        sys.exit(1)
+
+    from email.message import EmailMessage
+
+    m = extract_msg.openMsg(path)
+    out = EmailMessage(policy=policy.default)
+
+    # Copy the original internet headers (From, Reply-To, Authentication-Results...)
+    if m.header is not None:
+        for key, value in m.header.items():
+            # Body structure headers are rebuilt below, so don't copy the originals
+            if key.lower().startswith("content-") or key.lower() == "mime-version":
+                continue
+            try:
+                out[key] = value
+            except Exception:
+                pass  # skip any malformed header rather than crashing
+    if "From" not in out and getattr(m, "sender", None):
+        out["From"] = m.sender
+    if "Subject" not in out and m.subject:
+        out["Subject"] = m.subject
+
+    # Body: plain text, plus HTML if present
+    plain = m.body or ""
+    html = m.htmlBody or b""
+    if isinstance(html, bytes):
+        html = html.decode("utf-8", errors="replace")
+    out.set_content(plain)
+    if html:
+        out.add_alternative(html, subtype="html")
+
+    # Attachments: only the filenames matter for our checks
+    for att in m.attachments:
+        name = getattr(att, "longFilename", None) or getattr(att, "shortFilename", None) or "unnamed"
+        data = att.data if isinstance(getattr(att, "data", None), bytes) else b""
+        out.add_attachment(data, maintype="application", subtype="octet-stream", filename=name)
+
+    m.close()
+    return out
 
 
 def get_domain(address):
@@ -150,6 +201,6 @@ def analyse(path):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Usage: python phish_analyser.py path/to/email.eml")
+        print("Usage: python phish_analyser.py path/to/email.eml   (or .msg)")
         sys.exit(1)
     analyse(sys.argv[1])

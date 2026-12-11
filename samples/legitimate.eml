@@ -1,0 +1,11 @@
+From: "GitHub" <noreply@github.com>
+To: you@example.com
+Subject: Your weekly digest
+Authentication-Results: mx.example.com; spf=pass smtp.mailfrom=github.com; dkim=pass header.d=github.com; dmarc=pass
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>Here are this week's highlights from repositories you follow.</p>
+<a href="https://github.com/explore">See what's trending</a>
+</body></html>

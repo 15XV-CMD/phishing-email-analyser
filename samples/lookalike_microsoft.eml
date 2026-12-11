@@ -1,0 +1,12 @@
+From: "Microsoft 365" <no-reply@rnicrosoft-account.com>
+To: you@example.com
+Subject: Your mailbox storage is almost full
+Authentication-Results: mx.example.com; spf=pass smtp.mailfrom=rnicrosoft-account.com; dkim=pass; dmarc=pass
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html><body>
+<p>Your mailbox is 98% full. Upgrade storage to keep receiving email.</p>
+<a href="https://login.microsoftonline.com.storage-upgrade.net/auth">Manage storage</a>
+<p>Questions? Visit <a href="https://support.micros0ft.com/help">support</a>.</p>
+</body></html>

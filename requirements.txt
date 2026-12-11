@@ -1,2 +1,3 @@
 # Optional - the core checks need only the standard library
 extract-msg>=0.48     # read Outlook .msg files
+python-whois>=0.9     # domain age lookups

@@ -1,14 +1,19 @@
 """
-Phishing Email Analyser - starter version
-Usage: python phish_analyser.py path/to/email.eml   (or .msg)
+Phishing Email Analyser
+Usage: python3 phish_analyser.py path/to/email.eml   (or .msg)
+       python3 phish_analyser.py email.eml --no-whois   (skip domain age lookups)
 
 Parses an email and flags common phishing indicators, then gives a risk score.
-.eml files need only the standard library.
-Outlook .msg files need:  python3 -m pip install extract-msg
+Optional extras (see requirements.txt):
+  extract-msg   - read Outlook .msg files
+  python-whois  - look up how old sender/link domains are
 """
 
 import sys
 import re
+import argparse
+
+from domain_checks import check_lookalike, check_domain_age
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
@@ -171,7 +176,37 @@ def check_attachments(msg, findings):
             findings.append((20, f"Double file extension: {name}"))
 
 
-def analyse(path):
+def check_domains(msg, urls, findings, use_whois=True, max_lookups=5):
+    """Lookalike and domain-age checks on the sender and every linked domain."""
+    domains = []
+    for header in ("From", "Reply-To", "Return-Path"):
+        d = get_domain(msg.get(header))
+        if d:
+            domains.append(d)
+    for url in urls:
+        host = urlparse(url).netloc.lower().split("@")[-1].split(":")[0]
+        if host and not re.fullmatch(r"[\d.]+", host):
+            domains.append(host)
+
+    seen = []
+    for d in domains:
+        if d not in seen:
+            seen.append(d)  # keep order, drop duplicates
+
+    for d in seen:
+        hit = check_lookalike(d)
+        if hit:
+            findings.append(hit)
+
+    if use_whois:
+        # WHOIS lookups are slow, so only check the first few domains
+        for d in seen[:max_lookups]:
+            hit = check_domain_age(d)
+            if hit:
+                findings.append(hit)
+
+
+def analyse(path, use_whois=True):
     msg = load_email(path)
     findings = []
     plain, html = get_body(msg)
@@ -181,6 +216,10 @@ def analyse(path):
     urls = check_links(html, plain, from_dom, findings)
     check_content(plain + " " + re.sub(r"<[^>]+>", " ", html), findings)
     check_attachments(msg, findings)
+    check_domains(msg, urls, findings, use_whois)
+
+    # The same issue can be found twice (e.g. From and Return-Path share a domain)
+    findings = list(dict.fromkeys(findings))
 
     score = min(sum(points for points, _ in findings), 100)
     verdict = "HIGH RISK" if score >= 60 else "SUSPICIOUS" if score >= 30 else "LOW RISK"
@@ -200,7 +239,9 @@ def analyse(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python phish_analyser.py path/to/email.eml   (or .msg)")
-        sys.exit(1)
-    analyse(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Score an email for phishing indicators.")
+    parser.add_argument("email", help="path to a .eml or .msg file")
+    parser.add_argument("--no-whois", action="store_true",
+                        help="skip domain age lookups (faster, works offline)")
+    args = parser.parse_args()
+    analyse(args.email, use_whois=not args.no_whois)
